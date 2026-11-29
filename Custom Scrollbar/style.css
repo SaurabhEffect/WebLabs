@@ -11,7 +11,7 @@ body {
 }
 
 .card{
-    width: 700px;
+    width: min(700px, calc(100% - 40px));
     background: #ccc;
     padding: 20px;
     margin: 20px;

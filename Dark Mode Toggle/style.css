@@ -1,139 +1,307 @@
-/*
-    * Using CSS variables makes themes easier to manage, scale, and read.
-    * We define a default (light) theme and then override the variables
-    * for the dark theme.
-*/
 :root {
-  --background-color: #f0f0f0;
-  --text-color: #1a1a1a;
-  --card-bg-color: #ffffff;
-  --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --button-bg-color: #3b82f6;
-  --button-text-color: #ffffff;
-  --toggle-bg-color: #343d5b;
-  --toggle-handle-color: #ffffff;
-  --sun-color: #facc15;
-  --moon-color: #f0f0f0;
+  color-scheme: light;
+  --page: #f3f6fa;
+  --ink: #1f2937;
+  --muted: #526170;
+  --surface: #ffffff;
+  --surface-raised: #e8edf4;
+  --line: #cbd5e1;
+  --heading: #4f46e5;
+  --accent: #4f46e5;
+  --focus: #d97706;
+  --art: #dbeafe;
+  --hill: #818cf8;
+  --hill-deep: #4f46e5;
 }
 
 html.dark {
-  --background-color: #1a1a1a;
-  --text-color: #f0f0f0;
-  --card-bg-color: #2c2c2c;
-  --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
-  --button-bg-color: #1d4ed8;
-  --button-text-color: #e0e0e0;
-  --toggle-bg-color: #8f9acb;
-  --toggle-handle-color: #2c2c2c;
+  color-scheme: dark;
+  --page: #111827;
+  --ink: #f9fafb;
+  --muted: #cbd5e1;
+  --surface: #1f2937;
+  --surface-raised: #273449;
+  --line: #374151;
+  --heading: #c4b5fd;
+  --accent: #4f46e5;
+  --focus: #fbbf24;
+  --art: #172554;
+  --hill: #4f46e5;
+  --hill-deep: #312e81;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
-  font-family: "Inter", sans-serif;
-  background-color: var(--background-color);
-  color: var(--text-color);
-  display: flex;
-  justify-content: center;
-  align-items: center;
   min-height: 100vh;
   margin: 0;
-  padding: 2rem;
-  box-sizing: border-box;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.55;
 }
 
-.container {
-  text-align: center;
-  max-width: 600px;
-  width: 100%;
+button,
+a {
+  font: inherit;
 }
 
-.theme-switch-wrapper {
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.page-shell {
+  display: flex;
+  width: min(1200px, calc(100% - 40px));
+  min-height: 100vh;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 24px 0 40px;
+}
+
+.project-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
 }
 
-.theme-switch {
-  display: inline-block;
-  height: 34px;
-  width: 60px;
-  position: relative;
+.project-header a {
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.theme-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
+.project-header a:hover {
+  color: var(--heading);
 }
 
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: var(--toggle-bg-color);
-  transition: 0.4s;
-  border-radius: 34px;
+.eyebrow,
+.card-topline,
+.card-footer {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.slider:before {
-  position: absolute;
-  content: "\f185"; /* sun icon */
-  font-family: "Font Awesome 6 Free";
-  font-weight: 900;
-  color: var(--sun-color);
-  font-size: 24px;
-  left: 5px;
-  bottom: 5px;
-  transition: 0.4s;
+.theme-demo {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 560px);
+  align-items: center;
+  gap: 64px;
+  margin: 0 auto;
+  padding: 48px 0;
 }
 
-input:checked + .slider {
-  background-color: var(--toggle-bg-color);
+.theme-copy {
+  width: min(100%, 520px);
 }
 
-input:checked + .slider:before {
-  transform: translateX(26px);
-  content: "\f186"; /* moon icon */
-  color: var(--moon-color);
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--heading);
 }
 
-.card {
-  background-color: var(--card-bg-color);
-  padding: 2rem;
-  border-radius: 1rem;
-  box-shadow: var(--card-shadow);
-  margin-top: 2rem;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+h1,
+h2 {
+  margin: 0;
 }
 
 h1 {
-  font-size: 2.5rem;
+  color: var(--heading);
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
   font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1.05;
 }
 
-p {
-  font-size: 1.125rem;
-  line-height: 1.6;
-  margin-bottom: 1.5rem;
+h1 span {
+  color: var(--heading);
 }
 
-.action-button {
-  background-color: var(--button-bg-color);
-  color: var(--button-text-color);
-  border: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  font-size: 1rem;
-  font-weight: 500;
+.intro {
+  max-width: 510px;
+  margin: 12px 0 20px;
+  color: var(--muted);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  width: 84px;
+  height: 46px;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
   cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
-.action-button:hover {
-  transform: scale(1.05);
+.toggle-knob {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--accent);
+  transition: transform 160ms ease;
+}
+
+html.dark .toggle-knob {
+  transform: translateX(38px);
+}
+
+.toggle-hint,
+.theme-status {
+  display: block;
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.sample-card {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.card-topline,
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 16px;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.card-art {
+  position: relative;
+  height: 145px;
+  overflow: hidden;
+  background: var(--art);
+}
+
+.card-sun {
+  position: absolute;
+  top: 24px;
+  right: 68px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--heading);
+}
+
+.card-orbit {
+  position: absolute;
+  top: 27px;
+  left: 12%;
+  width: 78%;
+  height: 90px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.orbit-b {
+  top: 45px;
+  left: 5%;
+  width: 88%;
+  height: 72px;
+}
+
+.card-hill {
+  position: absolute;
+  right: -10%;
+  bottom: -100px;
+  width: 120%;
+  height: 170px;
+  border-radius: 50% 50% 0 0;
+  background: var(--hill);
+}
+
+.hill-b {
+  right: 26%;
+  bottom: -124px;
+  width: 100%;
+  height: 150px;
+  background: var(--hill-deep);
+}
+
+.card-copy {
+  padding: 18px 20px;
+}
+
+.card-copy .eyebrow {
+  margin-bottom: 8px;
+}
+
+.card-copy h2 {
+  color: var(--heading);
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+
+.card-copy > p:last-child {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+@media (max-width: 520px) {
+  .page-shell {
+    width: calc(100% - 32px);
+    padding-top: 22px;
+  }
+
+  .project-header {
+    margin-bottom: 0;
+  }
+
+  .theme-demo {
+    padding: 38px 0;
+  }
+
+  .theme-copy {
+    text-align: center;
+  }
+
+  .intro {
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .card-sun {
+    right: 42px;
+  }
+
+  .card-copy {
+    padding: 16px;
+  }
+
+}
+
+@media (max-width: 700px) {
+  .theme-demo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle-knob {
+    transition: none;
+  }
 }

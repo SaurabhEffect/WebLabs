@@ -1,54 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dark Mode Toggle</title>
-    <!-- modern font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-      xintegrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A small theme toggle demo with system preference support." />
+    <title>A Change of Light — Theme Toggle</title>
     <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
   </head>
   <body>
-    <main class="container">
-      <header>
-        <h1>Modern Dark Mode</h1>
-        <p>This page automatically adapts to system theme and remembers it!</p>
+    <main class="page-shell">
+      <header class="project-header">
+        <a href="../index.html">← Back to WebLabs</a>
+        <a href="README.md">About this experiment</a>
       </header>
 
-      <div class="theme-switch-wrapper">
-        <label
-          class="theme-switch"
-          for="theme-toggle"
-          aria-label="Theme toggle"
-        >
-          <input type="checkbox" id="theme-toggle" />
-          <span class="slider"></span>
-        </label>
-      </div>
+      <section class="theme-demo" aria-labelledby="page-title">
+        <div class="theme-copy">
+          <p class="eyebrow">One small switch</p>
+          <h1 id="page-title">A change<br />of <span>light.</span></h1>
+          <p class="intro">
+            This page follows your device’s theme until you choose a mode.
+            Your choice is saved in this browser.
+          </p>
+          <button
+            class="theme-toggle"
+            id="theme-toggle"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label="Use dark theme"
+          >
+            <span class="toggle-knob" aria-hidden="true"></span>
+          </button>
+          <span class="toggle-hint" id="toggle-hint">Switch to dark</span>
+          <p class="theme-status" id="theme-status" role="status" aria-live="polite"></p>
+        </div>
 
-      <div class="card">
-        <h2>Example Card</h2>
-        <p>
-          Lorem ipsum dolor sit amet consectetur, adipisicing elit. At doloribus
-          deleniti tenetur nesciunt et illum quos ducimus vitae eos deserunt
-          suscipit, quasi aspernatur sed modi distinctio molestias, adipisci
-          labore recusandae quis nihil commodi.
-        </p>
-        <button class="action-button">Click Me</button>
-      </div>
+        <article class="sample-card">
+          <div class="card-topline"><span>FIELD NOTES</span><span>NO. 01</span></div>
+          <div class="card-art" aria-hidden="true">
+            <span class="card-sun"></span>
+            <span class="card-orbit orbit-a"></span>
+            <span class="card-orbit orbit-b"></span>
+            <span class="card-hill hill-a"></span>
+            <span class="card-hill hill-b"></span>
+          </div>
+          <div class="card-copy">
+            <p class="eyebrow">A calmer screen</p>
+            <h2>Same page,<br />different mood.</h2>
+            <p>The colors change. The content stays put.</p>
+          </div>
+          <div class="card-footer"><span>LIGHT / DARK</span><span class="footer-mark">W.</span></div>
+        </article>
+      </section>
+
     </main>
-    <script src="script.js"></script>
   </body>
 </html>

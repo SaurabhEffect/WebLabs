@@ -1,32 +1,148 @@
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  min-height: 100vh;
+  background: #111827;
+  color: #f9fafb;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.gallery-shell {
+  width: min(1200px, calc(100% - 40px));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px 0 48px;
+}
+
+.project-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 36px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #374151;
+  font-size: 0.85rem;
+}
+
+.project-header a {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.project-header a:hover {
+  color: #c4b5fd;
+}
+
+.gallery-header {
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+.gallery-title {
+  color: #c4b5fd;
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+}
+
+.gallery-intro {
+  max-width: 600px;
+  margin: 12px auto 0;
+  color: #cbd5e1;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.effect-button {
+  min-height: 44px;
+  padding: 9px 15px;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #e5e7eb;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color 160ms ease, color 160ms ease,
+    border-color 160ms ease, transform 160ms ease;
+}
+
+.effect-button:hover {
+  border-color: #6b7280;
+  background: #374151;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.hidden {
+  display: none !important;
 }
 
 .controls button.active {
-  background-color: #4f46e5; /* indigo-600 */
+  background-color: #4f46e5;
   color: white;
   transform: translateY(-2px);
   box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.39);
+  border-color: #818cf8;
 }
 
-/* --- STYLES FOR MAIN GALLERY EFFECTS --- */
+.controls button {
+  min-height: 44px;
+}
 
-/* --- Base Styles for Image Box & Overlay --- */
+.controls button:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 3px;
+}
+
+.effect-status {
+  min-height: 1.5em;
+  margin: -18px 0 24px;
+  color: #d1d5db;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.effect-button:focus-visible,
+.image-box:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 4px;
+}
+
 .image-box {
   position: relative;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
+  margin: 0;
   border-radius: 0.75rem;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
     0 4px 6px -2px rgba(0, 0, 0, 0.05);
   transition: transform 0.3s ease-in-out;
 }
 
+.image-box:focus-visible {
+  z-index: 1;
+}
+
 .image-box img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -50,7 +166,19 @@ body {
   transition: all 0.4s ease-in-out;
 }
 
-/* --- Effect 1: Zoom In --- */
+.overlay-title {
+  margin-bottom: 5px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.image-box .overlay p {
+  color: #e5e7eb;
+  font-size: 0.84rem;
+  text-align: center;
+}
+
 .effect-zoom .image-box:hover img {
   transform: scale(1.1);
 }
@@ -58,7 +186,7 @@ body {
   opacity: 1;
 }
 
-/* --- Effect 2: Slide Up --- */
+
 .effect-slide .overlay {
   transform: translateY(100%);
 }
@@ -67,7 +195,7 @@ body {
   opacity: 1;
 }
 
-/* --- Effect 3: Grayscale --- */
+
 .effect-grayscale img {
   filter: grayscale(100%);
 }
@@ -79,8 +207,8 @@ body {
   opacity: 1;
 }
 
-/* --- Effect 4: Blur --- */
-.effect-blur .overlay h3,
+
+.effect-blur .overlay .overlay-title,
 .effect-blur .overlay p {
   transform: translateY(10px);
 }
@@ -90,12 +218,12 @@ body {
 .effect-blur .image-box:hover .overlay {
   opacity: 1;
 }
-.effect-blur .image-box:hover .overlay h3,
+.effect-blur .image-box:hover .overlay .overlay-title,
 .effect-blur .image-box:hover .overlay p {
   transform: translateY(0);
 }
 
-/* --- Effect 5: 3D Rotate --- */
+
 .effect-rotate .image-box {
   perspective: 1000px;
 }
@@ -115,7 +243,7 @@ body {
   padding-bottom: 1.5rem;
 }
 
-/* --- Effect 6: Shine --- */
+
 .effect-shine .image-box::before {
   content: "";
   position: absolute;
@@ -140,7 +268,7 @@ body {
   opacity: 1;
 }
 
-/* --- Effect 7: Corner Border --- */
+
 .effect-border .image-box::before,
 .effect-border .image-box::after {
   content: "";
@@ -171,7 +299,7 @@ body {
   opacity: 1;
 }
 
-/* --- Effect 8: Circle Reveal --- */
+
 .effect-circle .overlay {
   clip-path: circle(0% at 50% 50%);
 }
@@ -183,7 +311,18 @@ body {
   filter: brightness(0.6);
 }
 
-/* --- STYLES FOR POLYGON EFFECT --- */
+.image-box:focus-visible img {
+  filter: brightness(0.6);
+  transform: scale(1.05);
+}
+
+.image-box:focus-visible .overlay {
+  opacity: 1;
+  clip-path: circle(75% at 50% 50%);
+  transform: translateY(0);
+}
+
+
 .polygon-box {
   position: relative;
   width: 100%;
@@ -194,6 +333,10 @@ body {
   overflow: hidden;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
     0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.polygon-gallery {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .polygon-box .clip {
@@ -228,4 +371,65 @@ body {
 
 .polygon-box .clip:hover {
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+}
+
+@media (hover: none) {
+  .image-box .overlay {
+    top: auto;
+    height: auto;
+    min-height: 78px;
+    justify-content: center;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
+    opacity: 1;
+    clip-path: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .gallery-shell {
+    width: calc(100% - 32px);
+    padding-top: 22px;
+  }
+
+  .project-header {
+    margin-bottom: 28px;
+  }
+
+  .gallery-header {
+    margin-bottom: 26px;
+  }
+
+  .gallery-grid,
+  .polygon-gallery {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .effect-button {
+    padding-right: 11px;
+    padding-left: 11px;
+    font-size: 0.78rem;
+  }
+
+  .polygon-box {
+    min-height: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

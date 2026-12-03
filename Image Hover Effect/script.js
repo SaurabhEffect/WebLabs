@@ -2,40 +2,33 @@ document.addEventListener("DOMContentLoaded", () => {
   const controlButtons = document.querySelectorAll(".controls button");
   const mainGallery = document.getElementById("gallery-container-main");
   const polygonGallery = document.getElementById("gallery-container-polygon");
+  const effectStatus = document.getElementById("effect-status");
 
-  const allMainEffects = [
-    "effect-zoom",
-    "effect-slide",
-    "effect-grayscale",
-    "effect-blur",
-    "effect-rotate",
-    "effect-shine",
-    "effect-border",
-    "effect-circle",
-  ];
+  const allMainEffects = [...controlButtons]
+    .map((button) => button.dataset.effect)
+    .filter((effect) => effect !== "polygon")
+    .map((effect) => `effect-${effect}`);
 
   function applyEffect(effectName) {
-    // Logic to show/hide galleries
     if (effectName === "polygon") {
       mainGallery.classList.add("hidden");
       polygonGallery.classList.remove("hidden");
     } else {
       polygonGallery.classList.add("hidden");
       mainGallery.classList.remove("hidden");
-
-      // Apply effect class to main gallery
       allMainEffects.forEach((effect) => mainGallery.classList.remove(effect));
       mainGallery.classList.add(`effect-${effectName}`);
     }
-
-    // Update active state on buttons
     controlButtons.forEach((button) => {
-      if (button.dataset.effect === effectName) {
-        button.classList.add("active");
-      } else {
-        button.classList.remove("active");
-      }
+      const isActive = button.dataset.effect === effectName;
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
     });
+
+    const activeButton = [...controlButtons].find(
+      (button) => button.dataset.effect === effectName
+    );
+    effectStatus.textContent = `${activeButton.textContent.trim()} effect selected.`;
   }
 
   controlButtons.forEach((button) => {
@@ -44,7 +37,5 @@ document.addEventListener("DOMContentLoaded", () => {
       applyEffect(effectName);
     });
   });
-
-  // Set a default effect on page load
   applyEffect("zoom");
 });

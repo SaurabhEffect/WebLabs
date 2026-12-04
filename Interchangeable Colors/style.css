@@ -40,32 +40,32 @@ body {
 }
 
 .purple {
-  /* Deep Amethyst */
+
   background: linear-gradient(135deg, #a855f7 10%, #6b21a8 90%);
 }
 
 .blue {
-  /* Deep Sapphire */
+
   background: linear-gradient(135deg, #3b82f6 10%, #1e3a8a 90%);
 }
 
 .red {
-  /* Rich Ruby */
+
   background: linear-gradient(135deg, #ef4444 10%, #991b1b 90%);
 }
 
 .green {
-  /* Deep Emerald */
+
   background: linear-gradient(135deg, #10b981 10%, #065f46 90%);
 }
 
 .yellow {
-  /* Metallic Gold */
+
   background: linear-gradient(135deg, #facc15 10%, #b45309 90%);
 }
 
 .teal {
-  /* Rich Teal */
+
   background: linear-gradient(135deg, #14b8a6 10%, #0f766e 90%);
 }
 
@@ -81,7 +81,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align: center;
+  box-align: center;
   padding: 20px;
 }
 

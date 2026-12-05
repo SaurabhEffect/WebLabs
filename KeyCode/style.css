@@ -150,7 +150,7 @@ h1 {
   opacity: 1;
 }
 
-/* Responsive */
+
 @media (max-width: 600px) {
   h1 {
     font-size: 2rem;

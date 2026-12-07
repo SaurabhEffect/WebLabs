@@ -1,131 +1,162 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Modern Sign in/Sign up Form</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A responsive sign-in and sign-up form demo with validation and password visibility controls."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <title>Sign In / Sign Up Demo</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
   </head>
   <body>
-    <main class="container" id="container">
-      <section class="form-container sign-up-container">
-        <form id="signUpForm" novalidate>
-          <h1>Create Account</h1>
-          <div class="social-container">
-            <a href="#" class="social" aria-label="Sign up with Facebook"
-              ><i class="fab fa-facebook-f"></i
-            ></a>
-            <a href="#" class="social" aria-label="Sign up with Google"
-              ><i class="fab fa-google"></i
-            ></a>
-            <a href="#" class="social" aria-label="Sign up with LinkedIn"
-              ><i class="fab fa-linkedin-in"></i
-            ></a>
-            <a href="#" class="social" aria-label="Sign up with GitHub"
-              ><i class="fab fa-github"></i
-            ></a>
-          </div>
-          <span>or use your email for registration</span>
+    <div class="page-shell">
+      <header class="project-header">
+        <a href="../index.html">← Back to WebLabs</a>
+        <a href="README.md">About this experiment</a>
+      </header>
 
-          <div class="input-group">
-            <label for="signUpName" class="sr-only">Name</label>
-            <input type="text" id="signUpName" placeholder="Name" required />
-            <div class="error-message">Name is required.</div>
-          </div>
+      <main class="container" id="container" aria-label="Account form demo">
+        <section
+          class="form-container sign-up-container"
+          aria-labelledby="sign-up-title"
+          inert
+        >
+          <form id="signUpForm" novalidate>
+            <h1 id="sign-up-title">Create account</h1>
+            <p class="form-note">Demo only. Details are not sent or stored.</p>
 
-          <div class="input-group">
-            <label for="signUpEmail" class="sr-only">Email</label>
-            <input type="email" id="signUpEmail" placeholder="Email" required />
-            <div class="error-message">Please enter a valid email.</div>
-          </div>
+            <div class="input-group">
+              <label for="signUpName">Name</label>
+              <input
+                type="text"
+                id="signUpName"
+                autocomplete="name"
+                aria-describedby="signUpNameError"
+                required
+              />
+              <p class="error-message" id="signUpNameError" hidden>
+                Enter your name.
+              </p>
+            </div>
 
-          <div class="input-group">
-            <label for="signUpPassword" class="sr-only">Password</label>
-            <input
-              type="password"
-              id="signUpPassword"
-              placeholder="Password"
-              required
-            />
-            <i class="fas fa-eye password-toggle"></i>
-            <div class="error-message">
-              Password must be at least 8 characters.
+            <div class="input-group">
+              <label for="signUpEmail">Email</label>
+              <input
+                type="email"
+                id="signUpEmail"
+                autocomplete="email"
+                aria-describedby="signUpEmailError"
+                required
+              />
+              <p class="error-message" id="signUpEmailError" hidden>
+                Enter a valid email address.
+              </p>
+            </div>
+
+            <div class="input-group">
+              <label for="signUpPassword">Password</label>
+              <div class="password-field">
+                <input
+                  type="password"
+                  id="signUpPassword"
+                  autocomplete="new-password"
+                  aria-describedby="signUpPasswordError"
+                  required
+                />
+                <button
+                  class="password-toggle"
+                  type="button"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <p class="error-message" id="signUpPasswordError" hidden>
+                Use at least 8 characters.
+              </p>
+            </div>
+
+            <button class="submit-button" type="submit">Create account</button>
+            <p class="form-status" id="signUpStatus" role="status" aria-live="polite"></p>
+            <button class="mobile-switch" id="switchToSignIn" type="button">
+              Already have an account? Sign in
+            </button>
+          </form>
+        </section>
+
+        <section
+          class="form-container sign-in-container"
+          aria-labelledby="sign-in-title"
+        >
+          <form id="signInForm" novalidate>
+            <h1 id="sign-in-title">Sign in</h1>
+            <p class="form-note">Demo only. Authentication is not connected.</p>
+
+            <div class="input-group">
+              <label for="signInEmail">Email</label>
+              <input
+                type="email"
+                id="signInEmail"
+                autocomplete="email"
+                aria-describedby="signInEmailError"
+                required
+              />
+              <p class="error-message" id="signInEmailError" hidden>
+                Enter a valid email address.
+              </p>
+            </div>
+
+            <div class="input-group">
+              <label for="signInPassword">Password</label>
+              <div class="password-field">
+                <input
+                  type="password"
+                  id="signInPassword"
+                  autocomplete="current-password"
+                  aria-describedby="signInPasswordError"
+                  required
+                />
+                <button
+                  class="password-toggle"
+                  type="button"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <p class="error-message" id="signInPasswordError" hidden>
+                Enter your password.
+              </p>
+            </div>
+
+            <button class="submit-button" type="submit">Sign in</button>
+            <p class="form-status" id="signInStatus" role="status" aria-live="polite"></p>
+            <button class="mobile-switch" id="switchToSignUp" type="button">
+              New here? Create an account
+            </button>
+          </form>
+        </section>
+
+        <div class="overlay-container">
+          <div class="overlay">
+            <div class="overlay-panel overlay-left" inert aria-hidden="true">
+              <h2>Welcome back</h2>
+              <p>Use the sign-in form to check the validation states.</p>
+              <button class="ghost" id="signIn" type="button">Sign in</button>
+            </div>
+            <div class="overlay-panel overlay-right">
+              <h2>New to the demo?</h2>
+              <p>Switch to the create-account form to try the other fields.</p>
+              <button class="ghost" id="signUp" type="button">Create account</button>
             </div>
           </div>
-
-          <button type="submit">Sign Up</button>
-        </form>
-      </section>
-
-      <section class="form-container sign-in-container">
-        <form id="signInForm" novalidate>
-          <h1>Sign in</h1>
-          <div class="social-container">
-            <a href="#" class="social" aria-label="Sign in with Facebook"
-              ><i class="fab fa-facebook-f"></i
-            ></a>
-            <a href="#" class="social" aria-label="Sign in with Google"
-              ><i class="fab fa-google"></i
-            ></a>
-            <a href="#" class="social" aria-label="Sign in with LinkedIn"
-              ><i class="fab fa-linkedin-in"></i
-            ></a>
-            <a href="#" class="social" aria-label="Sign up with GitHub"
-              ><i class="fab fa-github"></i
-            ></a>
-          </div>
-          <span>or use your account</span>
-
-          <div class="input-group">
-            <label for="signInEmail" class="sr-only">Email</label>
-            <input type="email" id="signInEmail" placeholder="Email" required />
-            <div class="error-message">Please enter a valid email.</div>
-          </div>
-
-          <div class="input-group">
-            <label for="signInPassword" class="sr-only">Password</label>
-            <input
-              type="password"
-              id="signInPassword"
-              placeholder="Password"
-              required
-            />
-            <i class="fas fa-eye password-toggle"></i>
-            <div class="error-message">Password is required.</div>
-          </div>
-
-          <a href="#">Forgot your password?</a>
-          <button type="submit">Sign In</button>
-        </form>
-      </section>
-
-      <div class="overlay-container">
-        <div class="overlay">
-          <div class="overlay-panel overlay-left">
-            <h1>Welcome Back!</h1>
-            <p>
-              To keep connected with us please login with your personal info
-            </p>
-            <button class="ghost" id="signIn">Sign In</button>
-          </div>
-          <div class="overlay-panel overlay-right">
-            <h1>Hello, Friend!</h1>
-            <p>Enter your personal details and start your journey with us</p>
-            <button class="ghost" id="signUp">Sign Up</button>
-          </div>
         </div>
-      </div>
-    </main>
-    <script src="script.js"></script>
+      </main>
+    </div>
   </body>
 </html>

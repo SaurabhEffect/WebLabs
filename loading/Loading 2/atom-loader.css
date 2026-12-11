@@ -154,7 +154,7 @@ body {
   animation-delay: calc(var(--dur) * -0.375);
 }
 
-/* Animations */
+
 @keyframes orbit {
   from {
     stroke-dashoffset: 0;
@@ -357,7 +357,7 @@ body {
   animation-delay: calc(var(--dur) * -0.375);
 }
 
-/* Animations */
+
 @keyframes orbit {
   from {
     stroke-dashoffset: 0;

@@ -1,256 +1,243 @@
-// v4.0
-
-const emoji = document.querySelector("#emoji");
-const popSound = document.querySelector("#popSound");
+const emojiDisplay = document.querySelector("#emoji");
 const modeToggle = document.querySelector("#modeToggle");
 const themeToggle = document.querySelector("#themeToggle");
+const newEmojiButton = document.querySelector("#newEmoji");
+const notification = document.querySelector("#notification");
+const filterButtons = [...document.querySelectorAll(".filter-btn")];
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 
-let throttleTimeout = null;
-let isEmojiFleeing = false;
 let emojis = [];
+let currentEmoji = null;
 let currentMode = "copy";
 let activeCategory = "all";
+let hasSavedTheme = false;
+
+function showNotification(message) {
+  notification.textContent = message;
+}
+
+function readPreference(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (error) {
+    console.error(`Could not read preference "${key}":`, error);
+    showNotification("Your browser blocked access to saved preferences.");
+    return null;
+  }
+}
+
+function savePreference(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.error(`Could not save preference "${key}":`, error);
+    showNotification("Your browser blocked saving this preference.");
+    return false;
+  }
+}
+
+function removePreference(key) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch (error) {
+    console.error(`Could not remove preference "${key}":`, error);
+    showNotification("Your browser blocked access to saved preferences.");
+  }
+}
+
+function setTheme(isDark, save = false) {
+  document.body.classList.toggle("dark-mode", isDark);
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+  themeToggle.textContent = isDark ? "Light theme" : "Dark theme";
+
+  if (save) {
+    hasSavedTheme = true;
+    savePreference("random-emojis-theme", isDark ? "dark" : "light");
+  }
+}
+
+function setMode(mode, save = false) {
+  currentMode = mode;
+  modeToggle.textContent = `Mode: ${mode === "copy" ? "Copy" : "Explosion"}`;
+  modeToggle.setAttribute("aria-pressed", String(mode === "explosion"));
+
+  if (save) {
+    savePreference("random-emojis-mode", mode);
+  }
+}
+
+function loadSavedEmoji() {
+  const savedEmoji = readPreference("lastEmoji");
+  if (!savedEmoji) return false;
+
+  try {
+    const parsedEmoji = JSON.parse(savedEmoji);
+    const matchingEmoji = emojis.find(
+      (item) => item.char === parsedEmoji.char && item.name === parsedEmoji.name
+    );
+    if (!matchingEmoji) {
+      removePreference("lastEmoji");
+      return false;
+    }
+
+    displayEmoji(matchingEmoji);
+    return true;
+  } catch (error) {
+    console.error("Could not parse the saved emoji:", error);
+    removePreference("lastEmoji");
+    return false;
+  }
+}
+
+function displayEmoji(item) {
+  currentEmoji = item;
+  emojiDisplay.textContent = item.char;
+  emojiDisplay.setAttribute(
+    "aria-label",
+    `${item.name}. Click to ${currentMode === "copy" ? "copy" : "trigger the particle effect"}.`
+  );
+  savePreference("lastEmoji", JSON.stringify(item));
+}
+
+function setNewEmoji() {
+  const availableEmojis =
+    activeCategory === "all"
+      ? emojis
+      : emojis.filter((item) => item.category === activeCategory);
+
+  if (availableEmojis.length === 0) {
+    showNotification("There are no emojis in this category.");
+    return;
+  }
+
+  const item = availableEmojis[Math.floor(Math.random() * availableEmojis.length)];
+  displayEmoji(item);
+  showNotification(`${item.name} selected.`);
+}
 
 async function loadEmojis() {
   try {
     const response = await fetch("emojis.json");
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw new Error(`Emoji data request failed with status ${response.status}.`);
     }
+
     const data = await response.json();
-    emojis = data;
-    loadLastEmoji();
-    if (!emoji.innerText) {
-      setNewEmoji();
-      moveEmoji();
+    if (!Array.isArray(data)) {
+      throw new TypeError("Emoji data must be a list.");
     }
-  } catch (error) {
-    console.error("Failed to load emojis:", error);
-    emoji.innerText = "❌";
-    emoji.setAttribute("aria-label", "Error loading emojis");
-  }
-}
 
-function loadLastEmoji() {
-  const savedEmoji = localStorage.getItem("lastEmoji");
-  if (savedEmoji) {
-    try {
-      const emojiObj = JSON.parse(savedEmoji);
-      if (emojiObj && emojiObj.char && emojiObj.name) {
-        emoji.innerText = emojiObj.char;
-        emoji.setAttribute("aria-label", emojiObj.name);
-      }
-    } catch (error) {
-      console.log("Could not load saved emoji", error);
-      localStorage.removeItem("lastEmoji");
-    }
-  }
-}
-
-function setNewEmoji() {
-  let filteredEmojis = emojis;
-  if (activeCategory !== "all") {
-    filteredEmojis = emojis.filter((e) => e.category === activeCategory);
-  }
-  if (filteredEmojis.length === 0) {
-    filteredEmojis = emojis;
-  }
-  const randomEmoji =
-    filteredEmojis[Math.floor(Math.random() * filteredEmojis.length)];
-
-  if (randomEmoji) {
-    emoji.innerText = randomEmoji.char;
-    emoji.setAttribute("aria-label", randomEmoji.name);
-    localStorage.setItem("lastEmoji", JSON.stringify(randomEmoji));
-  } else {
-    emoji.innerText = "🤔";
-    emoji.setAttribute("aria-label", "Thinking face");
-  }
-  popSound.currentTime = 0;
-  popSound.play().catch((err) => console.log("Sound play prevented:", err));
-}
-
-function moveEmoji() {
-  if (isEmojiFleeing) return;
-  isEmojiFleeing = true;
-  const emojiSize = emoji.getBoundingClientRect();
-  const maxX = window.innerWidth - emojiSize.width;
-  const maxY = window.innerHeight - emojiSize.height;
-  const randomX = Math.random() * maxX;
-  const randomY = Math.random() * maxY;
-  emoji.style.left = randomX + "px";
-  emoji.style.top = randomY + "px";
-  emoji.style.transform = "translate(0, 0)";
-  setTimeout(() => {
-    isEmojiFleeing = false;
-  }, 1000);
-}
-
-emoji.addEventListener("mouseover", () => {
-  setNewEmoji();
-});
-
-document.addEventListener("mousemove", (e) => {
-  if (throttleTimeout) return;
-  throttleTimeout = setTimeout(() => {
-    if (isEmojiFleeing) {
-      throttleTimeout = null;
-      return;
-    }
-    const emojiRect = emoji.getBoundingClientRect();
-    const emojiCenterX = emojiRect.left + emojiRect.width / 2;
-    const emojiCenterY = emojiRect.top + emojiRect.height / 2;
-    const distance = Math.sqrt(
-      Math.pow(e.clientX - emojiCenterX, 2) +
-        Math.pow(e.clientY - emojiCenterY, 2)
+    emojis = data.filter(
+      (item) =>
+        item &&
+        typeof item.char === "string" &&
+        typeof item.name === "string" &&
+        typeof item.category === "string"
     );
-    if (distance < 150) {
-      moveEmoji();
+    if (emojis.length === 0) {
+      throw new TypeError("Emoji data did not contain usable entries.");
     }
-    throttleTimeout = null;
-  }, 100);
-});
 
-function setMode(mode) {
-  currentMode = mode;
-  localStorage.setItem("emojiMode", mode);
-  updateModeToggleButton();
-}
-function updateModeToggleButton() {
-  if (currentMode === "copy") {
-    modeToggle.innerText = "📋 Copy Mode";
-    modeToggle.classList.remove("explosion-mode");
-  } else {
-    modeToggle.innerText = "💥 Explosion Mode";
-    modeToggle.classList.add("explosion-mode");
+    newEmojiButton.disabled = false;
+    const hasLastEmoji = loadSavedEmoji();
+    if (!hasLastEmoji) setNewEmoji();
+  } catch (error) {
+    console.error("Failed to load emoji data:", error);
+    emojiDisplay.textContent = "!";
+    emojiDisplay.setAttribute("aria-label", "Emoji data failed to load");
+    newEmojiButton.disabled = true;
+    showNotification("Could not load emoji data. Open this page through a local web server.");
   }
 }
-function loadSavedMode() {
-  const savedMode = localStorage.getItem("emojiMode");
-  if (savedMode) {
-    currentMode = savedMode;
+
+async function copyEmoji() {
+  if (!navigator.clipboard || !navigator.clipboard.writeText) {
+    showNotification("Clipboard access is unavailable in this browser.");
+    return;
   }
-  updateModeToggleButton();
-}
-modeToggle.addEventListener("click", () => {
-  currentMode = currentMode === "copy" ? "explosion" : "copy";
-  setMode(currentMode);
-});
 
-function showNotification(message, duration = 1500) {
-  const existing = document.querySelector(".notification");
-  if (existing) existing.remove();
-  const notification = document.createElement("div");
-  notification.classList.add("notification");
-  notification.innerText = message;
-  document.body.appendChild(notification);
-  setTimeout(() => {
-    notification.classList.add("fade-out");
-    setTimeout(() => notification.remove(), 300);
-  }, duration);
+  try {
+    await navigator.clipboard.writeText(currentEmoji.char);
+    showNotification(`${currentEmoji.name} copied.`);
+  } catch (error) {
+    console.error("Could not copy the emoji:", error);
+    showNotification("Could not copy. Check your browser's clipboard permission.");
+  }
 }
 
-function handleCopyMode(e) {
-  const currentEmoji = emoji.innerText;
-  navigator.clipboard
-    .writeText(currentEmoji)
-    .then(() => {
-      if (navigator.vibrate) navigator.vibrate(50);
-      emoji.style.opacity = "0.6";
-      setTimeout(() => {
-        emoji.style.opacity = "1";
-      }, 200);
-      showNotification("Copied! 📋", 1500);
-    })
-    .catch((err) => {
-      console.error("Copy failed:", err);
-      showNotification("Copy failed ❌", 1500);
-    });
-}
-
-function createParticle(emojiChar, x, y) {
-  const particle = document.createElement("div");
-  particle.classList.add("particle");
-  particle.innerText = emojiChar;
+function createParticle(character, x, y) {
+  const particle = document.createElement("span");
   const angle = Math.random() * Math.PI * 2;
-  const velocity = 150 + Math.random() * 100;
-  const tx = Math.cos(angle) * velocity;
-  const ty = Math.sin(angle) * velocity - 50;
-  particle.style.left = x + "px";
-  particle.style.top = y + "px";
-  particle.style.setProperty("--tx", tx + "px");
-  particle.style.setProperty("--ty", ty + "px");
+  const distance = 90 + Math.random() * 110;
+  particle.className = "particle";
+  particle.textContent = character;
+  particle.style.left = `${x}px`;
+  particle.style.top = `${y}px`;
+  particle.style.setProperty("--tx", `${Math.cos(angle) * distance}px`);
+  particle.style.setProperty("--ty", `${Math.sin(angle) * distance}px`);
   document.body.appendChild(particle);
-  setTimeout(() => particle.remove(), 800);
+  window.setTimeout(() => particle.remove(), 750);
 }
 
-function handleExplosionMode(e) {
-  const explodingChar = emoji.innerText;
-  emoji.style.opacity = "0";
-  emoji.style.transform = "scale(0.8)";
-  for (let i = 0; i < 15; i++) {
-    createParticle(explodingChar, e.clientX, e.clientY);
+function explodeEmoji() {
+  const bounds = emojiDisplay.getBoundingClientRect();
+  const centerX = bounds.left + bounds.width / 2;
+  const centerY = bounds.top + bounds.height / 2;
+
+  for (let index = 0; index < 12; index += 1) {
+    createParticle(currentEmoji.char, centerX, centerY);
   }
-  setTimeout(() => {
-    setNewEmoji();
-    moveEmoji();
-    emoji.style.opacity = "1";
-    emoji.style.transform = "scale(1.1)";
-    setTimeout(() => {
-      emoji.style.transform = "";
-    }, 150);
-  }, 400);
+  setNewEmoji();
 }
 
-emoji.addEventListener("click", (e) => {
-  isEmojiFleeing = true;
-
-  if (currentMode === "copy") {
-    handleCopyMode(e);
-  } else if (currentMode === "explosion") {
-    handleExplosionMode(e);
-  }
-
-  setTimeout(() => {
-    isEmojiFleeing = false;
-  }, 1000);
-});
-
-themeToggle.addEventListener("click", () => {
-  document.body.classList.toggle("dark-mode");
-  const isDark = document.body.classList.contains("dark-mode");
-  localStorage.setItem("theme", isDark ? "dark" : "light");
-  themeToggle.innerText = isDark ? "☀️" : "🌙";
-});
-
-function loadSavedTheme() {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark-mode");
-    themeToggle.innerText = "☀️";
-  } else {
-    document.body.classList.remove("dark-mode");
-    themeToggle.innerText = "🌙";
-  }
-}
-
-function setupFilterListeners() {
-  document.querySelectorAll(".filter-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      activeCategory = e.target.dataset.category;
-      document
-        .querySelectorAll(".filter-btn")
-        .forEach((b) => b.classList.remove("active"));
-      e.target.classList.add("active");
+function setupFilters() {
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      activeCategory = button.dataset.category;
+      filterButtons.forEach((filterButton) => {
+        const isActive = filterButton === button;
+        filterButton.classList.toggle("active", isActive);
+        filterButton.setAttribute("aria-pressed", String(isActive));
+      });
       setNewEmoji();
     });
   });
 }
 
 function initializeApp() {
-  loadSavedMode();
-  loadSavedTheme();
-  setupFilterListeners();
+  const savedMode =
+    readPreference("random-emojis-mode") || readPreference("emojiMode");
+  setMode(savedMode === "explosion" ? "explosion" : "copy");
+
+  const savedTheme = readPreference("random-emojis-theme");
+  hasSavedTheme = savedTheme === "light" || savedTheme === "dark";
+  setTheme(hasSavedTheme ? savedTheme === "dark" : systemTheme.matches);
+
+  const handleSystemThemeChange = (event) => {
+    if (!hasSavedTheme) setTheme(event.matches);
+  };
+  if (typeof systemTheme.addEventListener === "function") {
+    systemTheme.addEventListener("change", handleSystemThemeChange);
+  } else {
+    systemTheme.addListener(handleSystemThemeChange);
+  }
+  themeToggle.addEventListener("click", () => {
+    setTheme(!document.body.classList.contains("dark-mode"), true);
+  });
+  modeToggle.addEventListener("click", () => {
+    setMode(currentMode === "copy" ? "explosion" : "copy", true);
+  });
+  newEmojiButton.addEventListener("click", setNewEmoji);
+  emojiDisplay.addEventListener("click", () => {
+    if (!currentEmoji) return;
+    if (currentMode === "copy") {
+      copyEmoji();
+    } else {
+      explodeEmoji();
+    }
+  });
+  setupFilters();
   loadEmojis();
 }
 

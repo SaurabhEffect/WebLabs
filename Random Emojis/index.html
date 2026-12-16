@@ -1,46 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Random Emoji</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Browse emoji categories, copy a favorite, or try a particle effect."
+    />
+    <title>Random Emojis</title>
     <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
   </head>
   <body>
-    <div class="controls-container">
-      <button
-        id="themeToggle"
-        class="theme-toggle"
-        title="Toggle Dark/Light Mode"
-      >
-        🌙
-      </button>
-      <button
-        id="modeToggle"
-        class="mode-toggle"
-        title="Toggle between Copy and Explosion mode"
-      >
-        📋 Copy Mode
-      </button>
+    <div class="page-shell">
+      <header class="project-header">
+        <a href="../index.html">← Back to WebLabs</a>
+        <a href="README.md">About this experiment</a>
+      </header>
+
+      <main class="emoji-app">
+        <header class="page-intro">
+          <h1>Random Emojis</h1>
+          <p>Pick a category, then click an emoji to copy it or see it burst.</p>
+        </header>
+
+        <div class="toolbar">
+          <div id="filters" class="filters" role="group" aria-label="Emoji category">
+            <button class="filter-btn active" type="button" data-category="all" aria-pressed="true">
+              All
+            </button>
+            <button class="filter-btn" type="button" data-category="happy" aria-pressed="false">
+              Happy
+            </button>
+            <button class="filter-btn" type="button" data-category="funny" aria-pressed="false">
+              Funny
+            </button>
+            <button class="filter-btn" type="button" data-category="spooky" aria-pressed="false">
+              Spooky
+            </button>
+          </div>
+
+          <div class="controls">
+            <button id="newEmoji" class="control-button" type="button">New emoji</button>
+            <button
+              id="modeToggle"
+              class="control-button"
+              type="button"
+              aria-pressed="false"
+            >
+              Mode: Copy
+            </button>
+            <button
+              id="themeToggle"
+              class="control-button"
+              type="button"
+              aria-pressed="false"
+            >
+              Dark theme
+            </button>
+          </div>
+        </div>
+
+        <section class="emoji-stage" aria-label="Random emoji">
+          <button
+            id="emoji"
+            class="emoji-display"
+            type="button"
+            aria-live="polite"
+            aria-label="Loading emoji"
+          >
+            …
+          </button>
+          <p class="stage-hint">Click the emoji to copy it. Use the mode button for the particle effect.</p>
+        </section>
+
+        <p id="notification" class="notification" role="status" aria-live="polite"></p>
+      </main>
     </div>
-
-    <div id="filters">
-      <button class="filter-btn active" data-category="all">All</button>
-      <button class="filter-btn" data-category="happy">Happy</button>
-      <button class="filter-btn" data-category="funny">Funny</button>
-      <button class="filter-btn" data-category="spooky">Spooky</button>
-    </div>
-
-    <div
-      id="emoji"
-      role="img"
-      aria-live="polite"
-      aria-label="Random emoji"
-    ></div>
-
-    <audio id="popSound" src="pop.mp3"></audio>
-
-    <script src="app.js"></script>
   </body>
 </html>

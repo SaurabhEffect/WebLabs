@@ -1,122 +1,130 @@
-const searchBarContainer = document.getElementById("search-bar-container");
-const magnifierIcon = document.getElementById("magnifier-icon");
-const searchInput = document.getElementById("search-input");
-const micIcon = document.getElementById("mic-icon");
-const clearIcon = document.getElementById("clear-icon");
-const fruitList = document.getElementById("fruit-list");
-const noResults = document.getElementById("no-results");
+const searchShell = document.querySelector("#search-shell");
+const searchToggle = document.querySelector("#search-toggle");
+const searchInput = document.querySelector("#search-input");
+const voiceButton = document.querySelector("#voice-search");
+const clearButton = document.querySelector("#clear-search");
+const fruitList = document.querySelector("#fruit-list");
+const noResults = document.querySelector("#no-results");
+const searchStatus = document.querySelector("#search-status");
+const fruits = [...fruitList.querySelectorAll("li")];
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
 
 let isExpanded = false;
+let recognition = null;
 
-magnifierIcon.addEventListener("click", (e) => {
-  if (!isExpanded) {
-    e.stopPropagation();
-    expandSearchBar();
-  } else if (searchInput.value) {
-    console.log(`Searching for: ${searchInput.value}`);
+function updateResults() {
+  const query = searchInput.value.trim().toLocaleLowerCase();
+  let visibleCount = 0;
+
+  fruits.forEach((fruit) => {
+    const matches = fruit.textContent.toLocaleLowerCase().includes(query);
+    fruit.hidden = !matches;
+    visibleCount += Number(matches);
+  });
+
+  noResults.hidden = visibleCount !== 0;
+  clearButton.hidden = query.length === 0;
+  searchStatus.textContent = query
+    ? `${visibleCount} ${visibleCount === 1 ? "match" : "matches"} for “${searchInput.value.trim()}”.`
+    : `${visibleCount} fruits to explore.`;
+}
+
+function expandSearch() {
+  isExpanded = true;
+  searchShell.classList.add("is-expanded");
+  searchToggle.setAttribute("aria-expanded", "true");
+  searchToggle.setAttribute("aria-label", "Close search");
+  searchInput.tabIndex = 0;
+  window.setTimeout(() => searchInput.focus(), 220);
+}
+
+function collapseSearch(restoreFocus = true) {
+  isExpanded = false;
+  searchShell.classList.remove("is-expanded");
+  searchToggle.setAttribute("aria-expanded", "false");
+  searchToggle.setAttribute("aria-label", "Open search");
+  searchInput.tabIndex = -1;
+  if (restoreFocus) {
+    searchToggle.focus();
+  }
+}
+
+searchToggle.addEventListener("click", () => {
+  if (isExpanded) {
+    collapseSearch();
+  } else {
+    expandSearch();
   }
 });
 
-document.addEventListener("click", (e) => {
-  if (isExpanded && !searchBarContainer.contains(e.target)) {
-    collapseSearchBar();
-  }
+searchInput.addEventListener("input", updateResults);
+
+document.querySelector("#search-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  updateResults();
 });
 
-searchInput.addEventListener("input", () => {
-  const query = searchInput.value;
-  handleClearIcon(query);
-  filterFruitList(query);
-});
-
-// 3. Clear search input
-clearIcon.addEventListener("click", (e) => {
-  e.stopPropagation();
+clearButton.addEventListener("click", () => {
   searchInput.value = "";
-  handleClearIcon("");
-  filterFruitList("");
+  updateResults();
   searchInput.focus();
 });
 
-micIcon.addEventListener("click", (e) => {
-  e.stopPropagation();
-  startVoiceRecognition();
+document.addEventListener("click", (event) => {
+  if (isExpanded && !searchShell.contains(event.target)) {
+    collapseSearch(false);
+  }
 });
 
-function expandSearchBar() {
-  isExpanded = true;
-  searchBarContainer.classList.remove("w-16", "cursor-pointer");
-  searchBarContainer.classList.add("w-full");
-  searchInput.classList.remove("opacity-0");
-  micIcon.classList.remove("opacity-0");
-  setTimeout(() => searchInput.focus(), 300);
-}
-
-function collapseSearchBar() {
-  isExpanded = false;
-  searchBarContainer.classList.add("w-16", "cursor-pointer");
-  searchBarContainer.classList.remove("w-full");
-  searchInput.classList.add("opacity-0");
-  micIcon.classList.add("opacity-0");
-  clearIcon.classList.add("opacity-0", "scale-0");
-  searchInput.value = "";
-  filterFruitList("");
-}
-
-function handleClearIcon(query) {
-  if (query.length > 0) {
-    clearIcon.classList.remove("opacity-0", "scale-0");
-  } else {
-    clearIcon.classList.add("opacity-0", "scale-0");
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && isExpanded) {
+    collapseSearch();
   }
-}
+});
 
-function filterFruitList(query) {
-  const listItems = fruitList.getElementsByTagName("li");
-  let itemsFound = false;
-  for (let i = 0; i < listItems.length; i++) {
-    const item = listItems[i];
-    if (item.textContent.toLowerCase().includes(query.toLowerCase())) {
-      item.style.display = "";
-      itemsFound = true;
-    } else {
-      item.style.display = "none";
-    }
-  }
-  noResults.style.display = itemsFound ? "none" : "block";
-}
-
-// Voice Recognition Functionality
-function startVoiceRecognition() {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    alert("Sorry, your browser doesn't support voice recognition.");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
+if (SpeechRecognition) {
+  voiceButton.hidden = false;
+  recognition = new SpeechRecognition();
   recognition.lang = "en-US";
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
 
-  micIcon.classList.add("animate-pulse");
+  voiceButton.addEventListener("click", () => {
+    try {
+      recognition.start();
+    } catch (error) {
+      searchStatus.textContent = `Voice search could not start: ${error.message}`;
+    }
+  });
 
-  recognition.start();
+  recognition.addEventListener("start", () => {
+    voiceButton.disabled = true;
+    voiceButton.classList.add("is-listening");
+    searchStatus.textContent = "Listening. Say a fruit name.";
+  });
 
-  recognition.onresult = (event) => {
-    const speechResult = event.results[0][0].transcript;
-    searchInput.value = speechResult;
-    searchInput.dispatchEvent(new Event("input"));
-  };
+  recognition.addEventListener("result", (event) => {
+    searchInput.value = event.results[0][0].transcript;
+    updateResults();
+    searchInput.focus();
+  });
 
-  recognition.onspeechend = () => {
-    recognition.stop();
-    micIcon.classList.remove("animate-pulse");
-  };
+  recognition.addEventListener("error", (event) => {
+    const message =
+      event.error === "not-allowed"
+        ? "Microphone access was denied. You can still type a search."
+        : `Voice search stopped (${event.error}). You can still type a search.`;
+    searchStatus.textContent = message;
+  });
 
-  recognition.onerror = (event) => {
-    alert(`Error occurred in recognition: ${event.error}`);
-    micIcon.classList.remove("animate-pulse");
-  };
+  recognition.addEventListener("end", () => {
+    voiceButton.disabled = false;
+    voiceButton.classList.remove("is-listening");
+  });
+} else {
+  searchStatus.textContent =
+    "Voice search is not available in this browser. You can still type a search.";
 }
+
+updateResults();
